@@ -47,6 +47,12 @@ Ví dụ trên minh họa cách nhiều phản ánh công khai về một mô th
 
 Flow được trình bày ở mức nhận biết và phòng ngừa, không phải hướng dẫn thực hiện hành vi gian lận. Khi xem một flow, người dùng nhận ra các chuyển đoạn thường gặp như tín hiệu thu hút bất thường, thao tác tạo lòng tin và yêu cầu hành động cần kiểm tra. Đây là cơ sở để người dùng dừng lại, xác minh qua kênh chính thức hoặc báo cáo cho đơn vị phù hợp.
 
+<p align="center">
+  <img src="docs/images/flow-tham-khao.jpg" alt="Minh họa giao diện hiển thị fraud flow theo từng bước nhận biết" width="100%" />
+</p>
+
+Ảnh trên minh họa cách một flow có thể được trình bày ngay trên cổng thông tin để người xem theo dõi từng dấu hiệu trong cùng một ngữ cảnh. Nội dung chỉ phục vụ nâng cao nhận thức và không chứa thông tin định danh, số tài khoản hoặc chỉ dẫn thực hiện hành vi lừa đảo.
+
 ## Luồng phân tích và phản ứng
 
 ```text
