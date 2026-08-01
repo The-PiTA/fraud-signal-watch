@@ -1,70 +1,91 @@
 # Fraud Signal Watch
 
-> Cổng thông tin sớm về claim lừa đảo: tiếp nhận tín hiệu, bóc tách thủ đoạn, liên kết campaign và đưa hiểu biết phòng ngừa đến cộng đồng.
+> Cổng thông tin phòng ngừa lừa đảo: tiếp nhận tín hiệu từ không gian mạng, phân tích mô thức và cập nhật cảnh báo để cộng đồng nhận biết sớm trước khi thiệt hại xảy ra.
 
-![Pipeline Fraud Signal Watch](docs/images/intelligence-pipeline.svg)
+<p align="center">
+  <img src="docs/images/fraud-intelligence-pipeline.png" alt="Pipeline Fraud Signal Watch từ tín hiệu công khai đến cảnh báo sớm" width="100%" />
+</p>
 
-**PiTA Team** · Public Fraud Intelligence · NLP Analysis · Campaign Clustering · FastAPI · Telegram Alerting
+## Vì sao cần một cổng thông tin cảnh báo sớm?
 
-## Insight sản phẩm
+Thông tin về lừa đảo thường xuất hiện rải rác trong các bài đăng công khai, diễn đàn, nguồn tin được cấp quyền hoặc phản ánh từ cộng đồng. Khi mỗi tín hiệu được đọc riêng lẻ, người dùng rất khó nhận ra một thủ đoạn mới đang lặp lại, lan rộng hoặc chuyển thành chiến dịch.
 
-Một bài viết phản ánh lừa đảo thường không đủ dữ kiện để kết luận. Nhưng khi nhiều claim độc lập kể lại cùng lời mời, cách tạo áp lực, liên kết hoặc chuỗi hành động, chúng tạo thành một tín hiệu đáng theo dõi.
+Fraud Signal Watch được xây dựng như một cổng thông tin chuyên về **nhận biết cách lừa đảo để phòng tránh**. Hệ thống tiếp nhận tín hiệu liên tục từ các nguồn hợp pháp, chuẩn hóa và khử định danh cơ bản, sau đó phân tích chỉ dấu, phân loại rủi ro, bóc tách flow và gom các tín hiệu tương đồng thành campaign. Khi một mô thức đạt ngưỡng cần chú ý, thông tin được đưa lên cổng và gửi cảnh báo đến nhóm theo dõi.
 
-Fraud Signal Watch không biến claim thành kết luận pháp lý. Sản phẩm biến các claim thành một không gian có thể kiểm tra: mỗi campaign luôn dẫn về các nguồn liên quan, mỗi flow nêu rõ các bước thủ đoạn, và mỗi cảnh báo có ngưỡng phản ứng minh bạch.
+Mục tiêu không phải kết luận pháp lý từ một bài viết đơn lẻ. Mục tiêu là biến các dấu hiệu phân tán thành thông tin có bối cảnh, có thể kiểm tra và có ích cho phòng ngừa.
 
-## Luồng xử lý
+## Cổng thông tin được tổ chức như thế nào?
 
-| Bước | Xử lý | Kết quả |
-| --- | --- | --- |
-| Tiếp nhận | API chính thức, RSS, export hoặc webhook đã được cấp quyền | Claim có nguồn và thời điểm rõ ràng |
-| Chuẩn hóa | Khử định danh cơ bản, làm sạch nội dung, chấm điểm rủi ro | Dữ liệu an toàn hơn để phân tích |
-| Phân loại | Nhận diện nhóm thủ đoạn và chỉ dấu xuất hiện | Tín hiệu có mức độ ưu tiên |
-| Bóc tách flow | Sắp xếp các bước từ dụ dỗ đến tác động | Cách thức dễ hiểu, dễ phòng ngừa |
-| Gom campaign | Nhóm claim tương đồng theo thủ đoạn và thời gian | Bức tranh về cụm rủi ro mới |
-| Phản ứng | Hiển thị trên cổng và gửi Telegram khi đạt ngưỡng cao | Đội theo dõi nhận được thông tin sớm |
+| Lớp thông tin | Người dùng nhận được |
+| --- | --- |
+| Dòng tín hiệu | Các phản ánh mới, nguồn, thời điểm, nhóm thủ đoạn, mức rủi ro và chỉ dấu đã khử định danh |
+| Fraud flow | Chuỗi hành vi ở mức nhận biết để người dân hiểu dấu hiệu cần dừng lại hoặc kiểm tra thêm |
+| Campaign | Cụm tín hiệu có mô thức liên quan, giúp theo dõi một chiến dịch thay vì đọc từng phản ánh rời rạc |
+| Cảnh báo sớm | Nội dung phòng ngừa được xuất bản trên cổng và chuyển đến nhóm theo dõi khi đạt ngưỡng cấu hình |
 
-## Cổng thông tin
+## Nhìn campaign như một cụm tín hiệu liên quan
 
-Giao diện web gồm ba lớp liên kết trực tiếp với nhau:
+<p align="center">
+  <img src="docs/images/campaign-view.png" alt="Không gian trực quan hóa campaign với các cụm tín hiệu liên quan" width="100%" />
+</p>
 
-- **Dòng tín hiệu**: các claim mới nhất, nguồn, thời điểm, mức độ và điểm rủi ro.
-- **Flow fraud**: từng bước của thủ đoạn cùng các chỉ dấu được hệ thống trích ra.
-- **Campaign graph**: các claim cùng mô thức được gom lại; người xem có thể mở lại claim liên quan để kiểm tra bối cảnh.
+Campaign không chỉ là danh sách các bài đăng có cùng từ khóa. Fraud Signal Watch liên kết các tín hiệu dựa trên nhóm thủ đoạn, thời điểm xuất hiện và các chỉ dấu đã được trích xuất. Người theo dõi có thể mở từng tín hiệu liên quan để kiểm tra bối cảnh, từ đó biết vì sao một cụm rủi ro đang được đưa vào danh sách cần chú ý.
 
-Người vận hành có thể gửi claim mới ở khu vực Controlled Intake. Claim được phân tích ngay, thêm vào dòng tín hiệu, cập nhật campaign và kích hoạt Telegram với các signal mức cao khi cấu hình bot được cung cấp.
+## Ví dụ: từ phản ánh công khai đến cảnh báo phòng ngừa
 
-## Engine phân tích
+<p align="center">
+  <img src="docs/images/campaign-example.png" alt="Ví dụ campaign giả mạo tuyển dụng từ phản ánh công khai đến cảnh báo" width="100%" />
+</p>
 
-Phiên bản chạy ngay trong kho mã sử dụng engine phân tích tiếng Việt xác định năm nhóm thủ đoạn thường gặp:
+Ví dụ trên minh họa cách nhiều phản ánh công khai về một mô thức giả mạo tuyển dụng được chuẩn hóa, đối chiếu chỉ dấu chung và gom thành campaign. Thay vì chờ từng người gặp sự cố rồi tự tìm kiếm thông tin, cổng có thể xuất bản nội dung cảnh báo và dấu hiệu nhận biết ngay khi mô thức cho thấy khả năng lặp lại.
 
-1. Giả mạo giao nhận.
-2. Lừa đảo nhiệm vụ trực tuyến.
-3. Giả mạo tuyển dụng.
-4. Giả mạo cơ quan.
-5. Chiếm quyền tài khoản.
+## Fraud flow: làm rõ dấu hiệu để phòng tránh
 
-Engine tạo điểm rủi ro từ chỉ dấu ngôn ngữ, nhóm các claim theo thủ đoạn và tháng xuất hiện, đồng thời tạo fraud flow theo từng nhóm. Kiến trúc `connectors/` và `services/` tách biệt nguồn tiếp nhận, phân tích và cảnh báo để có thể tích hợp mô hình ngôn ngữ đã được đánh giá trong môi trường vận hành mà không thay đổi giao diện API.
+<p align="center">
+  <img src="docs/images/fraud-flow.png" alt="Luồng nhận biết lừa đảo ở mức phòng ngừa" width="100%" />
+</p>
 
-## Telegram alert
+Flow được trình bày ở mức nhận biết và phòng ngừa, không phải hướng dẫn thực hiện hành vi gian lận. Khi xem một flow, người dùng nhận ra các chuyển đoạn thường gặp như tín hiệu thu hút bất thường, thao tác tạo lòng tin và yêu cầu hành động cần kiểm tra. Đây là cơ sở để người dùng dừng lại, xác minh qua kênh chính thức hoặc báo cáo cho đơn vị phù hợp.
 
-Hệ thống gửi alert khi signal có mức **Cao** và hai biến môi trường dưới đây đã được cấu hình:
+## Luồng phân tích và phản ứng
 
-```env
-TELEGRAM_BOT_TOKEN=...
-TELEGRAM_CHAT_ID=...
+```text
+Nguồn công khai hoặc được cấp quyền
+            ↓
+Chuẩn hóa dữ liệu, khử định danh cơ bản và loại tín hiệu nhiễu
+            ↓
+Phân tích nội dung tiếng Việt, nhận diện nhóm thủ đoạn và chỉ dấu rủi ro
+            ↓
+Tạo fraud flow theo nhóm thủ đoạn
+            ↓
+Gom tín hiệu tương đồng theo mô thức và thời gian thành campaign
+            ↓
+Hiển thị trên cổng thông tin và gửi Telegram Alert khi đạt ngưỡng
 ```
 
-Payload chỉ gồm loại rủi ro, điểm, nguồn và liên kết claim; không đưa nguyên văn nội dung hoặc định danh cá nhân vào tin nhắn. Khi chưa có cấu hình, cổng thông tin và pipeline phân tích vẫn hoạt động bình thường.
+## Engine phân tích trong bản demo
 
-## Nguồn dữ liệu và quyền riêng tư
+Phiên bản có thể chạy ngay trong repository sử dụng engine phân tích tiếng Việt để nhận diện năm nhóm thủ đoạn phổ biến:
 
-Xem [chính sách tiếp nhận nguồn](docs/collection-policy.md) trước khi kết nối bất kỳ nguồn dữ liệu nào. Dự án chỉ dành cho nội dung công khai hoặc được cấp quyền; không có cơ chế vượt kiểm soát truy cập hoặc thu thập nội dung riêng tư.
+1. Giả mạo giao nhận
+2. Lừa đảo nhiệm vụ trực tuyến
+3. Giả mạo tuyển dụng
+4. Giả mạo cơ quan
+5. Chiếm quyền tài khoản
 
-Dữ liệu công khai kèm theo chỉ là bốn claim đã khử định danh, phục vụ kiểm thử luồng phân tích. Không phát hành dữ liệu thu thập thật hoặc kho nội dung đầy đủ.
+Engine tạo điểm rủi ro từ chỉ dấu ngôn ngữ, nhóm tín hiệu theo thủ đoạn và thời gian xuất hiện, sau đó sinh flow ở mức phòng ngừa. Kiến trúc `connectors/` và `services/` tách biệt khâu tiếp nhận, phân tích, nhóm campaign và cảnh báo để có thể tích hợp mô hình Machine Learning hoặc LLM đã được đánh giá trong môi trường triển khai mà không thay đổi giao diện API.
+
+## Nguồn dữ liệu và nguyên tắc vận hành
+
+Dự án chỉ xử lý nội dung công khai hoặc nội dung mà đơn vị triển khai có quyền tiếp nhận và sử dụng. Connector được thiết kế cho API chính thức, RSS, webhook, nguồn công khai cho phép truy cập tự động và dữ liệu export được cấp quyền. Các nguồn hạn chế chỉ được tiếp nhận khi có căn cứ pháp lý, quyền truy cập và quy trình bảo vệ dữ liệu phù hợp.
+
+Không sử dụng hệ thống để vượt kiểm soát truy cập, thu thập nội dung riêng tư hoặc né giới hạn kỹ thuật của nền tảng. Nội dung hiển thị cần có chính sách lưu giữ, cơ chế khử định danh, phân quyền và quy trình phản hồi khi có yêu cầu hợp lệ. Xem thêm [chính sách tiếp nhận nguồn](docs/collection-policy.md).
+
+Repository chỉ chứa bốn tín hiệu mẫu đã khử định danh để kiểm thử pipeline. Không phát hành dữ liệu thu thập thật hoặc kho nội dung đầy đủ.
 
 ## Chạy hệ thống
 
-Yêu cầu: Python 3.10+.
+Yêu cầu: Python 3.10 hoặc mới hơn.
 
 ```powershell
 cd backend
@@ -75,7 +96,7 @@ Copy-Item .env.example .env
 python -m uvicorn app.main:app --reload --port 8080
 ```
 
-Mở `http://127.0.0.1:8080`.
+Mở [http://127.0.0.1:8080](http://127.0.0.1:8080).
 
 Hoặc chạy từ thư mục gốc:
 
@@ -83,36 +104,35 @@ Hoặc chạy từ thư mục gốc:
 .\scripts\run_demo.ps1
 ```
 
-Các endpoint chính:
-
 | Endpoint | Vai trò |
 | --- | --- |
-| `GET /health` | Trạng thái dịch vụ và cấu hình alert |
-| `GET /api/feed` | Dòng signal đã phân tích |
-| `GET /api/campaigns` | Campaign và các claim liên quan |
-| `POST /api/ingest` | Tiếp nhận claim mới từ nguồn đã được phép |
+| `GET /health` | Kiểm tra trạng thái dịch vụ và cấu hình cảnh báo |
+| `GET /api/feed` | Lấy dòng tín hiệu đã phân tích |
+| `GET /api/campaigns` | Lấy campaign và tín hiệu liên quan |
+| `POST /api/ingest` | Tiếp nhận tín hiệu mới từ nguồn được phép |
 
-## Cấu trúc
+## Cấu trúc repository
 
 ```text
 fraud-signal-watch/
 ├── backend/
 │   └── app/
 │       ├── connectors/      # Adapter nguồn dữ liệu hợp pháp
-│       └── services/        # Phân tích, nhóm campaign, Telegram
-├── data/sample/             # Claim đã khử định danh
+│       └── services/        # Phân tích, nhóm campaign, Telegram Alert
+├── data/sample/             # Tín hiệu đã khử định danh
 ├── docs/
-│   ├── images/              # Pipeline sản phẩm
+│   ├── images/              # Pipeline, campaign và flow
 │   ├── presentation/        # Slide giới thiệu chạy trên trình duyệt
 │   └── collection-policy.md # Quy tắc tiếp nhận dữ liệu
-├── frontend/                # Cổng thông tin Signal Watch
+├── frontend/                # Cổng thông tin Fraud Signal Watch
 └── scripts/                 # Lệnh khởi chạy
 ```
 
-## Slide giới thiệu
+## Tài liệu
 
-Mở [slide giới thiệu](docs/presentation/index.html) để trình chiếu ngắn về vấn đề, pipeline và nguyên tắc vận hành.
+- [Chính sách tiếp nhận nguồn](docs/collection-policy.md)
+- [Slide giới thiệu dự án](docs/presentation/index.html)
 
-## Bản quyền
+---
 
-Mã nguồn được phát hành theo [MIT License](LICENSE). Việc vận hành với nguồn bên ngoài phải tuân thủ điều khoản nền tảng, pháp luật áp dụng và chính sách quyền riêng tư của đơn vị triển khai.
+Phát triển bởi **PiTA Team** - Practical Intelligence for Tangible AI.
